@@ -1,0 +1,5 @@
+build*/
+*.o
+*.exe
+worklog.dat*
+tests_tmp*
