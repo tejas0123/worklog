@@ -246,6 +246,24 @@ int ticket_add(struct store *st, struct ticket *t)
 	return err;
 }
 
+int ticket_put(struct store *st, struct ticket *t, bool *replaced)
+{
+	size_t i = ticket_index(st, t->id);
+	int err;
+
+	if (replaced)
+		*replaced = i != NOT_FOUND;
+	if (i != NOT_FOUND) {
+		ticket_free(vec_at(&st->tickets, i));
+		*(struct ticket *)vec_at(&st->tickets, i) = *t;
+		return 0;
+	}
+	err = vec_push(&st->tickets, t);
+	if (err)
+		ticket_free(t);
+	return err;
+}
+
 int ticket_rm(struct store *st, const char *id)
 {
 	size_t i = ticket_index(st, id);

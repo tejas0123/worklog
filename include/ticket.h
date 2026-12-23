@@ -116,6 +116,19 @@ void ticket_free(struct ticket *t);
 int ticket_add(struct store *st, struct ticket *t);
 
 /**
+ * ticket_put - add a ticket, or replace the one with the same ID
+ * @st: store
+ * @t: the ticket; ownership is ALWAYS taken, even on failure
+ * @replaced: set to true if an existing ticket was overwritten (may be NULL)
+ *
+ * Why: re-importing a newer Jira export should refresh tickets, not fail.
+ * Replacing never allocates, so it cannot fail halfway.
+ *
+ * Return: 0 or -ENOMEM.
+ */
+int ticket_put(struct store *st, struct ticket *t, bool *replaced);
+
+/**
  * ticket_find - look a ticket up by ID, ignoring case
  * @st: store (borrowed)
  * @id: ticket ID (borrowed)
