@@ -21,7 +21,8 @@ TEST_SRC = $(wildcard tests/*.c)
 TEST_OBJ = $(TEST_SRC:tests/%.c=$(BUILD)/t_%.o)
 ALL_SRC	 = $(wildcard src/*.c include/*.h tests/*.c tests/*.h)
 
-.PHONY: all tests test asan valgrind windows format style-check check clean
+.PHONY: all tests test asan valgrind windows install format style-check check \
+	clean
 
 all: $(BUILD)/worklog$(EXE)
 
@@ -61,6 +62,13 @@ valgrind:
 windows:
 	$(MAKE) CC=x86_64-w64-mingw32-gcc BUILD=build-win EXE=.exe \
 		EXTRA="-static -D__USE_MINGW_ANSI_STDIO=1" all tests
+
+PREFIX	 = /usr/local
+
+# Install the binary (DESTDIR is for packagers).
+install: all
+	install -d $(DESTDIR)$(PREFIX)/bin
+	install -m 755 $(BUILD)/worklog$(EXE) $(DESTDIR)$(PREFIX)/bin/worklog
 
 format:
 	clang-format -i $(ALL_SRC)
