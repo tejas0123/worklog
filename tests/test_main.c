@@ -49,12 +49,14 @@ int test_run_suite(const char *name, const struct test_case *cases)
 
 /* clang-format off */
 extern const struct test_case harness_tests[];
+extern const struct test_case util_tests[];
 
 static const struct {
 	const char *name;
 	const struct test_case *cases;
 } suites[] = {
 	{ "harness", harness_tests },
+	{ "util", util_tests },
 };
 /* clang-format on */
 
