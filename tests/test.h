@@ -22,6 +22,17 @@ void test_fail(const char *file, int line, const char *fmt, ...);
 /** Run every case of a suite; returns the number of failed cases. */
 int test_run_suite(const char *name, const struct test_case *cases);
 
+/**
+ * Make the Nth allocation from now on fail (N >= 1), until
+ * test_alloc_reset().  Used to sweep out-of-memory paths: run an
+ * operation with N = 1, 2, 3 ... until it succeeds, checking that every
+ * failure is -ENOMEM and that nothing leaks.
+ */
+void test_alloc_fail_nth(long n);
+
+/** Remove the allocation fault injection. */
+void test_alloc_reset(void);
+
 /** Number of failures recorded so far by the running test. */
 int test_failures(void);
 

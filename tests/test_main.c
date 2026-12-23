@@ -9,6 +9,27 @@
 #include <stdio.h>
 
 #include "test.h"
+#include "util.h"
+
+static long alloc_countdown;
+
+static bool alloc_hook(size_t size)
+{
+	(void)size;
+	return alloc_countdown > 0 && --alloc_countdown == 0;
+}
+
+void test_alloc_fail_nth(long n)
+{
+	alloc_countdown = n;
+	util_set_alloc_hook(alloc_hook);
+}
+
+void test_alloc_reset(void)
+{
+	util_set_alloc_hook(NULL);
+	alloc_countdown = 0;
+}
 
 static int failures_in_test;
 
@@ -51,6 +72,9 @@ int test_run_suite(const char *name, const struct test_case *cases)
 extern const struct test_case harness_tests[];
 extern const struct test_case util_tests[];
 extern const struct test_case date_tests[];
+extern const struct test_case ticket_tests[];
+extern const struct test_case entry_tests[];
+extern const struct test_case todo_tests[];
 
 static const struct {
 	const char *name;
@@ -59,6 +83,9 @@ static const struct {
 	{ "harness", harness_tests },
 	{ "util", util_tests },
 	{ "date", date_tests },
+	{ "ticket", ticket_tests },
+	{ "entry", entry_tests },
+	{ "todo", todo_tests },
 };
 /* clang-format on */
 
