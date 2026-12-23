@@ -60,7 +60,7 @@ valgrind:
 # Cross-compile for Windows with MinGW-w64 (static, so it runs anywhere).
 windows:
 	$(MAKE) CC=x86_64-w64-mingw32-gcc BUILD=build-win EXE=.exe \
-		EXTRA=-static all tests
+		EXTRA="-static -D__USE_MINGW_ANSI_STDIO=1" all tests
 
 format:
 	clang-format -i $(ALL_SRC)

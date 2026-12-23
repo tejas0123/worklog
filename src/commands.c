@@ -112,9 +112,11 @@ static int cmd_ticket_add(struct cli *c, const struct cmd *self, int argc,
 			 ARGS_MAX_POS, &a);
 	if (err || a.help)
 		goto out;
-	if (a.opt[A_STATUS] &&
-	    (err = arg_status(self, a.opt[A_STATUS], &status)))
-		goto out;
+	if (a.opt[A_STATUS]) {
+		err = arg_status(self, a.opt[A_STATUS], &status);
+		if (err)
+			goto out;
+	}
 	err = cli_load(c);
 	if (err)
 		goto out;
@@ -439,10 +441,11 @@ static int cmd_todo_add(struct cli *c, const struct cmd *self, int argc,
 			 ARGS_MAX_POS, &a);
 	if (err || a.help)
 		goto out;
-	if (a.opt[A_DUE] &&
-	    (err = arg_date(self, "due date", a.opt[A_DUE], &due)))
-		goto out;
-	if (a.opt[A_TICKET] && (err = arg_ticket_id(self, a.opt[A_TICKET])))
+	if (a.opt[A_DUE])
+		err = arg_date(self, "due date", a.opt[A_DUE], &due);
+	if (!err && a.opt[A_TICKET])
+		err = arg_ticket_id(self, a.opt[A_TICKET]);
+	if (err)
 		goto out;
 	err = cli_load(c);
 	if (err)
@@ -607,7 +610,9 @@ static int cmd_view(struct cli *c, const struct cmd *self, int argc,
 		err = usage_err(self, "a date cannot be combined with --month");
 		goto out;
 	}
-	if (a.npos && (err = arg_date(self, "date", a.pos[0], &day)))
+	if (a.npos)
+		err = arg_date(self, "date", a.pos[0], &day);
+	if (err)
 		goto out;
 	err = cli_load(c);
 	if (err)
@@ -652,7 +657,7 @@ out:
 /* "-" means standard output. */
 static FILE *open_out(const char *path)
 {
-	return strcmp(path, "-") == 0 ? stdout : fopen(path, "wb");
+	return strcmp(path, "-") == 0 ? stdout : platform_fopen(path, "wb");
 }
 
 static int close_out(FILE *fp, const char *path)
@@ -748,7 +753,8 @@ static int cmd_import(struct cli *c, const struct cmd *self, int argc,
 	err = cli_load(c);
 	if (err)
 		goto out;
-	fp = strcmp(a.pos[0], "-") == 0 ? stdin : fopen(a.pos[0], "rb");
+	fp = strcmp(a.pos[0], "-") == 0 ? stdin :
+					  platform_fopen(a.pos[0], "rb");
 	if (!fp) {
 		err = cli_err(-errno, "cannot open '%s': %s", a.pos[0],
 			      strerror(errno));

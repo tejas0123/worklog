@@ -4,6 +4,11 @@
 
 int main(int argc, char **argv)
 {
+	char **args = platform_args(&argc, argv);
+	int rc;
+
 	platform_init();
-	return cli_main(argc, argv);
+	rc = cli_main(argc, args);
+	platform_args_free(argv, args);
+	return rc;
 }

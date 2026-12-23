@@ -22,7 +22,12 @@
 
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 
-#ifdef __GNUC__
+/* Let the compiler check printf-style calls.  MinGW has two printf flavours
+ * and names the right one for us when __USE_MINGW_ANSI_STDIO is set. */
+#if defined(__MINGW_PRINTF_FORMAT)
+#define PRINTF_LIKE(fmt, first)                                                \
+	__attribute__((format(__MINGW_PRINTF_FORMAT, fmt, first)))
+#elif defined(__GNUC__)
 #define PRINTF_LIKE(fmt, first) __attribute__((format(printf, fmt, first)))
 #else
 #define PRINTF_LIKE(fmt, first)

@@ -197,9 +197,11 @@ static void table_print(const struct table *t, const struct out *o)
 	for (r = 0; r < t->rows.len; r++) {
 		const struct cell *row = *(struct cell **)vec_at(&t->rows, r);
 
-		for (c = 0; c < t->ncols; c++)
-			if ((n = str_width(row[c].text)) > w[c])
+		for (c = 0; c < t->ncols; c++) {
+			n = str_width(row[c].text);
+			if (n > w[c])
 				w[c] = n;
+		}
 	}
 	for (c = 0; c < t->ncols; c++) {
 		struct cell head = { (char *)t->cols[c].title, SGR_BOLD };

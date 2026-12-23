@@ -88,7 +88,8 @@ static int field_flag(struct store *st, const char *s, bool *out)
 
 static int load_ticket(struct store *st, char **f, size_t n)
 {
-	struct date created, updated, resolved;
+	struct date created = { 0, 0, 0 }, updated = { 0, 0, 0 };
+	struct date resolved = { 0, 0, 0 };
 	struct ticket t;
 	enum status status;
 	int err;
@@ -168,7 +169,7 @@ static int load_entry(struct store *st, char **f, size_t n)
 
 static int load_todo(struct store *st, char **f, size_t n)
 {
-	struct date created, due;
+	struct date created = { 0, 0, 0 }, due = { 0, 0, 0 };
 	struct todo t;
 	bool done = false;
 	long id;
@@ -305,7 +306,7 @@ int store_load(struct store *st, const char *path)
 	st->path = str_dup(path);
 	if (!st->path)
 		return -ENOMEM;
-	fp = fopen(path, "rb");
+	fp = platform_fopen(path, "rb");
 	if (!fp)
 		return errno == ENOENT ? -ENOENT : errno ? -errno : -EIO;
 	err = load_lines(st, fp, &lineno);
@@ -459,13 +460,13 @@ static int errno_or_eio(void)
 static int copy_file(const char *src, const char *dst)
 {
 	char buf[COPY_CHUNK];
-	FILE *in = fopen(src, "rb"), *out;
+	FILE *in = platform_fopen(src, "rb"), *out;
 	size_t n;
 	int err = 0;
 
 	if (!in)
 		return errno == ENOENT ? 0 : errno_or_eio();
-	out = fopen(dst, "wb");
+	out = platform_fopen(dst, "wb");
 	if (!out) {
 		err = errno_or_eio();
 		fclose(in);
@@ -485,7 +486,7 @@ static int copy_file(const char *src, const char *dst)
 /* Write @st to the already-named temporary file and sync it to disk. */
 static int write_tmp(const struct store *st, const char *tmp)
 {
-	FILE *fp = fopen(tmp, "wb");
+	FILE *fp = platform_fopen(tmp, "wb");
 	int err;
 
 	if (!fp)
@@ -517,7 +518,7 @@ int store_save(const struct store *st)
 	if (!err)
 		err = platform_replace_file(tmp, st->path);
 	if (err)
-		remove(tmp);
+		platform_remove(tmp);
 out_free:
 	free(tmp);
 	free(bak);

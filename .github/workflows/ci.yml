@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    name: Linux - make check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y valgrind clang-format gcc-mingw-w64-x86-64
+      # style-check, unit and end-to-end tests, asan/ubsan and valgrind
+      - name: make check
+        run: make check
+      - name: Cross-compile for Windows
+        run: make windows
+
+  windows-mingw:
+    name: Windows - MinGW-w64 build and tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: mingw-w64-x86_64-gcc
+          path-type: inherit
+      - name: build_windows.bat test
+        shell: msys2 {0}
+        run: cmd //c "build_windows.bat test"
+
+  windows-msvc:
+    name: Windows - MSVC build and tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-cmake
+      - name: Build
+        run: cmake --build build-cmake --config Release
+      - name: Unit tests
+        run: ctest --test-dir build-cmake -C Release --output-on-failure
+      - name: End-to-end tests
+        shell: cmd
+        run: |
+          set WL=build-cmake\Release\worklog.exe
+          tests\e2e.bat

@@ -319,30 +319,39 @@ static int take_value(const char *name, int argc, char **argv, int *i,
 	return 1;
 }
 
+/* Try to consume the global option at argv[*i].  Returns 1 if it was one
+ * (advancing *i past a separate value), 0 if it is not, -1 on a missing
+ * value. */
+static int parse_one_global(struct globals *g, int argc, char **argv, int *i)
+{
+	int r = take_value("--file", argc, argv, i, &g->file);
+
+	if (r)
+		return r;
+	r = take_value("--today", argc, argv, i, &g->today);
+	if (r)
+		return r;
+	if (strcmp(argv[*i], "--no-color") != 0)
+		return 0;
+	g->no_color = true;
+	return 1;
+}
+
 /* Parse leading global options; *@used is how many arguments they took. */
 static int parse_globals(int argc, char **argv, struct globals *g, int *used)
 {
 	int i, r;
 
 	for (i = 0; i < argc && argv[i][0] == '-' && argv[i][1]; i++) {
-		if (strcmp(argv[i], "--no-color") == 0) {
-			g->no_color = true;
-		} else if (!strcmp(argv[i], "--help") ||
-			   !strcmp(argv[i], "-h") ||
-			   !strcmp(argv[i], "--version")) {
-			break; /* handled by the caller / the dispatcher */
-		} else if ((r = take_value("--file", argc, argv, &i,
-					   &g->file))) {
-			if (r < 0)
-				return -EINVAL;
-		} else if ((r = take_value("--today", argc, argv, &i,
-					   &g->today))) {
-			if (r < 0)
-				return -EINVAL;
-		} else {
-			return usage_err(&cli_root, "unknown option '%s'",
-					 argv[i]);
-		}
+		r = parse_one_global(g, argc, argv, &i);
+		if (r < 0)
+			return -EINVAL;
+		if (r > 0)
+			continue;
+		if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h") ||
+		    !strcmp(argv[i], "--version"))
+			break; /* the caller or the dispatcher handles these */
+		return usage_err(&cli_root, "unknown option '%s'", argv[i]);
 	}
 	*used = i;
 	return 0;

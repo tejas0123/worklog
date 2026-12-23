@@ -15,6 +15,35 @@
 #include "date.h"
 
 /**
+ * platform_args - get the command line as UTF-8
+ * @argc: receives the argument count
+ * @argv: the vector main() received
+ *
+ * Why: on Windows main() delivers arguments in the ANSI code page, which
+ * would store "Jos\xe9" as invalid UTF-8 in the data file.  Elsewhere this
+ * returns @argv unchanged.
+ *
+ * Return: a vector to use instead of @argv; release it with
+ * platform_args_free().  Falls back to @argv itself if conversion fails.
+ */
+char **platform_args(int *argc, char **argv);
+
+/** platform_args_free - release what platform_args() returned. */
+void platform_args_free(char **orig, char **args);
+
+/**
+ * platform_fopen - fopen() with a UTF-8 path on every platform
+ * @path: file name in UTF-8 (borrowed)
+ * @mode: fopen mode; always use a binary mode ("rb", "wb")
+ *
+ * Return: the stream, or NULL with errno set.
+ */
+FILE *platform_fopen(const char *path, const char *mode);
+
+/** platform_remove - remove() with a UTF-8 path.  Return: 0 or -1. */
+int platform_remove(const char *path);
+
+/**
  * platform_init - one-time setup at program start
  *
  * On Windows this switches the console to UTF-8; elsewhere it does nothing.
