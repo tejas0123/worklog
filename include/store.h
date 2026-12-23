@@ -25,6 +25,32 @@ void store_init(struct store *st);
 /** store_clear - drop all records but keep the path. */
 void store_clear(struct store *st);
 
+/**
+ * store_load - read the data file into an empty store
+ * @st: store; any previous content is dropped and @st->path is set
+ * @path: data file (borrowed)
+ *
+ * A missing file is reported as -ENOENT and leaves a valid empty store,
+ * so callers can treat "first run" as success.  Tolerates CRLF line
+ * endings and a UTF-8 byte order mark.
+ *
+ * Return: 0; -ENOENT; -EBADMSG if the file is corrupt (st->errmsg says
+ * where and why); -EIO; -ENOMEM.  The store is empty on any error.
+ */
+int store_load(struct store *st, const char *path);
+
+/**
+ * store_save - write the store to st->path atomically
+ * @st: store (borrowed)
+ *
+ * Writes "<path>.tmp", syncs it, copies the previous file to "<path>.bak"
+ * and renames the temporary file into place, so a crash or full disk
+ * never leaves a half-written data file.
+ *
+ * Return: 0 or a negative errno value.
+ */
+int store_save(const struct store *st);
+
 /** store_free - release everything, including the path. */
 void store_free(struct store *st);
 

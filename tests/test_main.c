@@ -7,6 +7,7 @@
  */
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "test.h"
 #include "util.h"
@@ -29,6 +30,37 @@ void test_alloc_reset(void)
 {
 	util_set_alloc_hook(NULL);
 	alloc_countdown = 0;
+}
+
+int test_write_file(const char *path, const char *content)
+{
+	FILE *fp = fopen(path, "wb");
+	int err = 0;
+
+	if (!fp)
+		return -1;
+	if (fputs(content, fp) == EOF)
+		err = -1;
+	if (fclose(fp) != 0)
+		err = -1;
+	return err;
+}
+
+char *test_read_file(const char *path)
+{
+	FILE *fp = fopen(path, "rb");
+	char *buf;
+	size_t n;
+
+	if (!fp)
+		return NULL;
+	buf = malloc(1 << 16);
+	if (buf) {
+		n = fread(buf, 1, (1 << 16) - 1, fp);
+		buf[n] = '\0';
+	}
+	fclose(fp);
+	return buf;
 }
 
 static int failures_in_test;
@@ -75,6 +107,7 @@ extern const struct test_case date_tests[];
 extern const struct test_case ticket_tests[];
 extern const struct test_case entry_tests[];
 extern const struct test_case todo_tests[];
+extern const struct test_case store_tests[];
 
 static const struct {
 	const char *name;
@@ -86,6 +119,7 @@ static const struct {
 	{ "ticket", ticket_tests },
 	{ "entry", entry_tests },
 	{ "todo", todo_tests },
+	{ "store", store_tests },
 };
 /* clang-format on */
 

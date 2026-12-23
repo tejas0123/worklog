@@ -33,6 +33,12 @@ void test_alloc_fail_nth(long n);
 /** Remove the allocation fault injection. */
 void test_alloc_reset(void);
 
+/** Create or overwrite @path with @content (binary mode); 0 or -errno. */
+int test_write_file(const char *path, const char *content);
+
+/** Read a whole file into a new string (free() it); NULL if unreadable. */
+char *test_read_file(const char *path);
+
 /** Number of failures recorded so far by the running test. */
 int test_failures(void);
 

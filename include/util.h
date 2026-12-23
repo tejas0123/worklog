@@ -223,6 +223,14 @@ int sb_add_escaped(struct sb *sb, const char *s);
  */
 int str_unescape(const char *s, char **out);
 
+/**
+ * str_unescape_inplace - undo sb_add_escaped() without allocating
+ * @s: escaped text, modified in place (the result is never longer)
+ *
+ * Return: 0 or -EINVAL on a bad escape; @s is then unspecified.
+ */
+int str_unescape_inplace(char *s);
+
 /** str_ieq - ASCII case-insensitive equality. */
 bool str_ieq(const char *a, const char *b);
 

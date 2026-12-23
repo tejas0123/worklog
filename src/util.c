@@ -292,29 +292,38 @@ static char unescape_char(char c)
 	}
 }
 
-int str_unescape(const char *s, char **out)
+int str_unescape_inplace(char *s)
 {
-	size_t n = strlen(s);
-	char *res = mem_alloc(n + 1);
-	char *w = res;
+	char *w = s;
 	char c;
 
-	if (!res)
-		return -ENOMEM;
 	for (; *s; s++) {
 		if (*s != '\\') {
 			*w++ = *s;
 			continue;
 		}
 		c = unescape_char(*++s);
-		if (!c) {
-			free(res);
+		if (!c)
 			return -EINVAL;
-		}
 		*w++ = c;
 	}
 	*w = '\0';
-	*out = res;
+	return 0;
+}
+
+int str_unescape(const char *s, char **out)
+{
+	char *copy = str_dup(s);
+	int err;
+
+	if (!copy)
+		return -ENOMEM;
+	err = str_unescape_inplace(copy);
+	if (err) {
+		free(copy);
+		return err;
+	}
+	*out = copy;
 	return 0;
 }
 
