@@ -110,6 +110,7 @@ extern const struct test_case todo_tests[];
 extern const struct test_case store_tests[];
 extern const struct test_case csv_tests[];
 extern const struct test_case report_tests[];
+extern const struct test_case cli_tests[];
 
 static const struct {
 	const char *name;
@@ -124,6 +125,7 @@ static const struct {
 	{ "store", store_tests },
 	{ "csv", csv_tests },
 	{ "report", report_tests },
+	{ "cli", cli_tests },
 };
 /* clang-format on */
 

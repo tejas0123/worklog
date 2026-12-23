@@ -659,6 +659,9 @@ static void print_bar(FILE *fp, size_t n, size_t max)
 {
 	size_t len = max ? (n * BAR_WIDTH + max - 1) / max : 0, i;
 
+	if (len)
+		fputs("  ", fp);
+
 	for (i = 0; i < len; i++)
 		fputc('#', fp);
 }
@@ -688,7 +691,7 @@ static void print_status_counts(const struct out *o, const struct summary *s)
 		paint(o, status_sgr((enum status)i),
 		      status_name((enum status)i));
 		spaces(o->fp, 12 - strlen(status_name((enum status)i)));
-		fprintf(o->fp, "%5zu  ", s->by_status[i]);
+		fprintf(o->fp, "%5zu", s->by_status[i]);
 		print_bar(o->fp, s->by_status[i], max);
 		fputc('\n', o->fp);
 	}
@@ -741,7 +744,7 @@ int report_summary(const struct out *o, const struct store *st,
 	for (i = 0; i < s.months.len; i++) {
 		const struct month_count *m = vec_at(&s.months, i);
 
-		fprintf(o->fp, "  %04d-%02d %5zu  ", m->y, m->m, m->n);
+		fprintf(o->fp, "  %04d-%02d %5zu", m->y, m->m, m->n);
 		print_bar(o->fp, m->n, max);
 		fputc('\n', o->fp);
 	}
